@@ -4,8 +4,6 @@ import { ApiResponse, XemThanhToan } from "../../Data/repositories/ThanhToan";
 import { DatHang } from "../../Data/repositories/DatHangThanhToan";
 import * as signalR from "@microsoft/signalr";
 
-
-
 export default function PayScreen({ route, navigation }: any) {
 
     const { taiKhoanId } = route.params;
@@ -29,7 +27,7 @@ export default function PayScreen({ route, navigation }: any) {
                 setLoading(false);
             }
         };
-        loadData();
+        loadData();//
     }, [taiKhoanId]);
 
     const handleDatHang = async () => {
