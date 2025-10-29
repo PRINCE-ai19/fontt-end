@@ -47,6 +47,7 @@ export default function PayScreen({ route, navigation }: any) {
             });
 
             if (result.statusCode === 201) {
+                const groupState = result.state;
                 // Chuẩn bị access token (nếu backend yêu cầu Bearer)
                 const SecureStore = require("expo-secure-store");
                 const connection = new signalR.HubConnectionBuilder()
@@ -70,13 +71,25 @@ export default function PayScreen({ route, navigation }: any) {
                 // @ts-ignore: thuộc tính runtime
                 connection.keepAliveIntervalInMilliseconds = 15000;
                 // @ts-ignore: thuộc tính runtime
-                connection.serverTimeoutInMilliseconds = 60000;
+                connection.serverTimeoutInMilliseconds = 180000; // 3 phút
 
                 connection.onclose((err) => {
                     if (err) {
                         console.error("❌ SignalR closed with error:", err);
                     } else {
                         console.log("ℹ️ SignalR closed cleanly");
+                    }
+                });
+
+                connection.onreconnecting((err) => {
+                    console.log("🔁 SignalR reconnecting...", err?.message);
+                });
+                connection.onreconnected(async () => {
+                    try {
+                        await connection.invoke("JoinGroup", groupState);
+                        console.log("👥 Re-joined group after reconnect:", groupState);
+                    } catch (e) {
+                        console.warn("⚠️ Failed to re-join group:", e);
                     }
                 });
 
@@ -96,15 +109,15 @@ export default function PayScreen({ route, navigation }: any) {
                         Alert.alert("Thanh toán thất bại", "Vui lòng thử lại sau.");
                     }
 
-                    // Dừng kết nối sau khi xử lý
-                    setTimeout(() => connection.stop(), 2000);
+                    // Dừng kết nối sau khi xử lý và điều hướng (đợi modal/navigate hoàn tất)
+                    setTimeout(() => connection.stop(), 8000);
                 });
 
                 connection.start()
                     .then(async () => {
                         console.log("✅ SignalR connected");
-                        await connection.invoke("JoinGroup", result.state);
-                        console.log("👥 Joined group:", result.state);
+                        await connection.invoke("JoinGroup", groupState);
+                        console.log("👥 Joined group:", groupState);
 
                         // Sau khi join group, mở trang thanh toán
                         Linking.openURL(result.url);
