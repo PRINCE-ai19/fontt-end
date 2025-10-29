@@ -47,13 +47,38 @@ export default function PayScreen({ route, navigation }: any) {
             });
 
             if (result.statusCode === 201) {
+                // Chuẩn bị access token (nếu backend yêu cầu Bearer)
+                const SecureStore = require("expo-secure-store");
                 const connection = new signalR.HubConnectionBuilder()
                     .withUrl(Url, {
-                        skipNegotiation: true,
-                        transport: signalR.HttpTransportType.WebSockets,
+                        // Để server tự thương lượng transport; tránh ép WebSocket gây lỗi qua ngrok
+                        accessTokenFactory: async () => {
+                            try {
+                                const token = await SecureStore.getItemAsync("userToken");
+                                return token || "";
+                            } catch {
+                                return "";
+                            }
+                        },
                     })
-                    .withAutomaticReconnect()
+                    .withAutomaticReconnect({
+                        nextRetryDelayInMilliseconds: () => 3000,
+                    })
                     .build();
+
+                // Tăng keepalive/timeout để tránh bị server đóng do timeout ngắn
+                // @ts-ignore: thuộc tính runtime
+                connection.keepAliveIntervalInMilliseconds = 15000;
+                // @ts-ignore: thuộc tính runtime
+                connection.serverTimeoutInMilliseconds = 60000;
+
+                connection.onclose((err) => {
+                    if (err) {
+                        console.error("❌ SignalR closed with error:", err);
+                    } else {
+                        console.log("ℹ️ SignalR closed cleanly");
+                    }
+                });
 
                 connection.on("payment", (data) => {
                     console.log("📩 Received from SignalR:", data);
