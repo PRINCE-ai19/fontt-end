@@ -13,7 +13,7 @@ export default function CartScreen() {
 
     //  Load giỏ hàng
     const loadGioHang = useCallback(async (userId: number) => {
-        console.log("🔹 Đang load giỏ hàng của user:", userId);
+        console.log(" Đang load giỏ hàng của user:", userId);
         setLoading(true);
         const result = await xemChiTietGioHang(userId);
         console.log(" Kết quả API:", result);

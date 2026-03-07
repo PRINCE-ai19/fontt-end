@@ -5,6 +5,9 @@ import { layChiTietSanPham, ProductDetail } from "../../Data/repositories/SanPha
 import AddToCartModal from "../Cart/AddToCartModal";
 import { getUserId } from "../../Data/repositories/GioHang";
 import { useNavigation } from "@react-navigation/native";
+import { toggleYeuThich, kiemTraYeuThich } from "../../Data/repositories/SanPhamYeuThich";
+import { Ionicons } from "@expo/vector-icons";
+import { Alert } from "react-native";
 
 const { width } = Dimensions.get("window");
 export default function ProductDetailScreen({ route }: any) {
@@ -14,6 +17,7 @@ export default function ProductDetailScreen({ route }: any) {
     const [modalVisible, setModalVisible] = useState(false);
     const [taiKhoanId, setTaiKhoanId] = useState<number | null>(null);
     const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
+    const [isFavorite, setIsFavorite] = useState(false);
     const navigation = useNavigation<any>();
 
     useEffect(() => {
@@ -26,13 +30,39 @@ export default function ProductDetailScreen({ route }: any) {
         };
 
         const loadUserId = async () => {
-            const id = await getUserId();
-            if (id) setTaiKhoanId(Number(id));
+            const userId = await getUserId();
+            if (userId) {
+                const userIdNum = Number(userId);
+                setTaiKhoanId(userIdNum);
+                // Kiểm tra trạng thái yêu thích
+                const favoriteRes = await kiemTraYeuThich(userIdNum, id);
+                if (favoriteRes.success && favoriteRes.data) {
+                    setIsFavorite(favoriteRes.data.isFavorite);
+                }
+            }
         };
 
         fetchData();
         loadUserId();
     }, [id]);
+
+    const handleToggleFavorite = async () => {
+        if (!taiKhoanId) {
+            Alert.alert("Thông báo", "Vui lòng đăng nhập để sử dụng tính năng yêu thích");
+            return;
+        }
+
+        try {
+            const res = await toggleYeuThich(taiKhoanId, id);
+            if (res.success && res.data) {
+                setIsFavorite(res.data.isFavorite);
+            } else {
+                Alert.alert("Lỗi", res.message || "Không thể thay đổi trạng thái yêu thích");
+            }
+        } catch (error) {
+            Alert.alert("Lỗi", "Đã xảy ra lỗi khi thay đổi trạng thái yêu thích");
+        }
+    };
 
     if (loading) {
         return <ActivityIndicator size="large" color="#ff6600" style={{ flex: 1, justifyContent: "center" }} />;
@@ -49,11 +79,24 @@ export default function ProductDetailScreen({ route }: any) {
     return (
         <View style={{ flex: 1 }}>
             <ScrollView style={styles.container}>
-                <Swiper style={styles.swiper} showsPagination={true} activeDotColor="#ff6600">
-                    {product.hinhAnhList.map((img, index) => (
-                        <Image key={index} source={{ uri: img }} style={styles.image} resizeMode="contain" />
-                    ))}
-                </Swiper>
+                <View style={styles.swiperContainer}>
+                    <Swiper style={styles.swiper} showsPagination={true} activeDotColor="#ff6600">
+                        {product.hinhAnhList.map((img, index) => (
+                            <Image key={index} source={{ uri: img }} style={styles.image} resizeMode="contain" />
+                        ))}
+                    </Swiper>
+                    {/* ❤️ Nút yêu thích */}
+                    <TouchableOpacity
+                        style={styles.favoriteButton}
+                        onPress={handleToggleFavorite}
+                    >
+                        <Ionicons 
+                            name={isFavorite ? "heart" : "heart-outline"} 
+                            size={28} 
+                            color={isFavorite ? "#ff3040" : "#fff"} 
+                        />
+                    </TouchableOpacity>
+                </View>
                 <View style={styles.info}>
                     <Text style={styles.name}>{product.tenSanPham}</Text>
                     <Text style={styles.price}>{product.gia.toLocaleString()} đ</Text>
@@ -102,12 +145,24 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#fff",
     },
+    swiperContainer: {
+        position: "relative",
+    },
     swiper: {
         height: width,
     },
     image: {
         width: width,
         height: width,
+    },
+    favoriteButton: {
+        position: "absolute",
+        top: 15,
+        right: 15,
+        backgroundColor: "rgba(0, 0, 0, 0.3)",
+        borderRadius: 25,
+        padding: 10,
+        zIndex: 10,
     },
     info: {
         padding: 15,

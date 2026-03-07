@@ -41,7 +41,7 @@ export default function SendOtpScreen() {
 const styles = StyleSheet.create({
     container: { flex: 1, justifyContent: "center", backgroundColor: "#45c6dd", padding: 20 },
     title: { fontSize: 22, textAlign: "center", marginBottom: 20 },
-    input: { borderWidth: 1, padding: 10, borderRadius: 10, marginBottom: 20 },
+    input: { borderWidth: 1, padding: 10, borderRadius: 10, marginBottom: 20, backgroundColor: "#fff" },
     button: { backgroundColor: "#007bff", padding: 15, borderRadius: 10 },
     buttonText: { color: "white", textAlign: "center", fontWeight: "bold" }
 });

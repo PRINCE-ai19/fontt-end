@@ -12,6 +12,16 @@ import { Ionicons } from "@expo/vector-icons";
 import PayScreen from "../Screen/Pay/PayScreen";
 import NotificationScreen from "../Screen/Home/NotificationScreen";
 import SearchScreen from "../Screen/Home/SearchScreen";
+import UserProfileScreen from "../Screen/User/UserProfileScreen";
+import OrderHistoryScreen from "../Screen/Order/OrderHistoryScreen";
+import VoucherScreen from "../Screen/Voucher/VoucherScreen";
+import AdminScreen from "../Screen/Admin/AdminScreen";
+import AdminCategoryScreen from "../Screen/Admin/AdminCategoryScreen";
+import AdminProductScreen from "../Screen/Admin/AdminProductScreen";
+import AdminVoucherScreen from "../Screen/Admin/AdminVoucherScreen";
+import AdminOrderScreen from "../Screen/Admin/AdminOrderScreen";
+import AdminStatisticsScreen from "../Screen/Admin/AdminStatisticsScreen";
+import AdminFavoriteScreen from "../Screen/Admin/AdminFavoriteScreen";
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -53,6 +63,8 @@ const InAppTabs = () => (
                     iconName = focused ? "cart" : "cart-outline";
                 } else if (route.name === "Thông Báo") {
                     iconName = focused ? "notifications" : "notifications-outline"; // 🔔 Icon thông báo
+                } else if (route.name === "Người dùng") {
+                    iconName = focused ? "person" : "person-outline"; // 👤 Icon người dùng
                 }
 
                 return <Ionicons name={iconName} size={size} color={color} />;
@@ -76,6 +88,13 @@ const InAppTabs = () => (
                 title: "Thông báo",
             }}
         />
+        <Tab.Screen
+            name="Người dùng"
+            component={UserProfileScreen}
+            options={{
+                title: "Người dùng",
+            }}
+        />
     </Tab.Navigator>
 );
 
@@ -83,6 +102,15 @@ const InAppStackNavigation = () => (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="MainTabs" component={InAppTabs} />
         <Stack.Screen name="Pay" component={PayScreen} />
+        <Stack.Screen name="OrderHistory" component={OrderHistoryScreen} />
+        <Stack.Screen name="Voucher" component={VoucherScreen} />
+        <Stack.Screen name="Admin" component={AdminScreen} />
+        <Stack.Screen name="AdminCategory" component={AdminCategoryScreen} />
+        <Stack.Screen name="AdminProduct" component={AdminProductScreen} />
+        <Stack.Screen name="AdminVoucher" component={AdminVoucherScreen} />
+        <Stack.Screen name="AdminOrder" component={AdminOrderScreen} />
+        <Stack.Screen name="AdminStatistics" component={AdminStatisticsScreen} />
+        <Stack.Screen name="AdminFavorite" component={AdminFavoriteScreen} />
     </Stack.Navigator>
 );
 

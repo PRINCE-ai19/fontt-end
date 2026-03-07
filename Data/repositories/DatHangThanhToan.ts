@@ -11,7 +11,7 @@ export interface DatHangResponse {
     success?: boolean;
     message: string;
     statusCode?: number;
-    url: string; // link thanh toán VNPAY (nếu có)
+    url: string; // link thanh toán VNPAY
     state?: string;
 }
 

@@ -17,6 +17,8 @@ export interface Product {
     ngayThem: string;
     danhMuc: string;
     hinhAnhDaiDien: string;
+    phanTramGiam?: number;
+    giaSauGiam?: number;
 }
 
 export interface ProductDetail {
@@ -140,6 +142,34 @@ export const searchProducts = async (keyword: string): Promise<ApiResponse<Produ
             success: false,
             message: "không kết nối với máy chủ.",
             data: [] as Product[],
+        };
+    }
+};
+
+/**
+ * Xóa sản phẩm
+ */
+export const xoaSanPham = async (id: number): Promise<ApiResponse<void>> => {
+    try {
+        const res = await api.delete(`/api/Product/${id}`);
+        const json = res.data;
+
+        if (json?.Success !== undefined || json?.success) {
+            return {
+                success: json.Success ?? json.success ?? true,
+                message: json.Message ?? json.message ?? "",
+            };
+        }
+
+        return {
+            success: false,
+            message: json?.Message ?? json?.message ?? "Dữ liệu trả về sai định dạng.",
+        };
+    } catch (error: any) {
+        console.error("Lỗi khi xóa sản phẩm:", error);
+        return {
+            success: false,
+            message: error.response?.data?.Message || error.response?.data?.message || "Không thể xóa sản phẩm.",
         };
     }
 };

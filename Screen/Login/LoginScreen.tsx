@@ -21,8 +21,18 @@ export default function LoginScreen() {
             const result = await DangNhap({ taiKhoan, matKhau });
 
             if (result.success) {
-                Alert.alert("Đăng nhập thành công", `Xin chào ${result.user.hoTen}!`);
-                navigation.navigate("inapp");
+                const userRole = result.user.role || result.user.Role || "User";
+                console.log("Login successful, user role:", userRole);
+                
+                Alert.alert("Đăng nhập thành công", `Xin chào ${result.user.hoTen || result.user.HoTen}!`);
+                
+                // Nếu là Admin thì vào trang Admin, không thì vào trang chủ
+                if (userRole === "Admin") {
+                    // Navigate đến inapp stack trước
+                    navigation.navigate("inapp", { screen: "Admin" });
+                } else {
+                    navigation.navigate("inapp");
+                }
             } else {
                 Alert.alert("Đăng nhập thất bại", result.message || "Sai tài khoản hoặc mật khẩu!");
             }

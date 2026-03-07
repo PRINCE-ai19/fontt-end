@@ -83,7 +83,7 @@ export default function PayScreen({ route, navigation }: any) {
                         Linking.openURL(result.url);
                     })
                     .catch(err => {
-                        console.warn("❌ SignalR connection error:", err);
+                        console.warn(" SignalR connection error:", err);
                         Alert.alert("Lỗi", "Không thể kết nối đến máy chủ thanh toán.");
                     });
             } else {
